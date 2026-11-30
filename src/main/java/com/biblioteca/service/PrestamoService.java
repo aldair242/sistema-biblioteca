@@ -6,6 +6,7 @@ import com.biblioteca.exception.ValidacionException;
 import com.biblioteca.model.*;
 import com.biblioteca.security.Autorizador;
 import com.biblioteca.security.SesionActual;
+import com.biblioteca.util.GestorAuditoria;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -145,6 +146,10 @@ public class PrestamoService {
             logger.info("Préstamo registrado exitosamente: ID {}, Cliente DNI {}, Ejemplar '{}', Vence: {}",
                     prestamoGuardado.getId(), dniCliente, codigoBarras, fechaVencimiento);
 
+            String usrOp = SesionActual.estaAutenticado() ? SesionActual.getUsuario().getUsername() : "BIBLIO";
+            GestorAuditoria.registrar(usrOp, "BIBLIOTECARIO", "PRESTAMO_REGISTRADO", GestorAuditoria.Severidad.INFO,
+                    "Ejemplar '" + codigoBarras + "' prestado a DNI " + dniCliente + " (Vence: " + fechaVencimiento + ")");
+
             return prestamoGuardado;
         });
     }
@@ -194,6 +199,10 @@ public class PrestamoService {
 
             logger.info("Devolución registrada exitosamente para ejemplar '{}' (Préstamo ID {}). Multa: S/ {}, Reservado por cola: {}",
                     codigoBarras, prestamo.getId(), montoMulta, reservadoPorCola);
+
+            String usrOpDev = SesionActual.estaAutenticado() ? SesionActual.getUsuario().getUsername() : "BIBLIO";
+            GestorAuditoria.registrar(usrOpDev, "BIBLIOTECARIO", "DEVOLUCION_REGISTRADA", GestorAuditoria.Severidad.INFO,
+                    "Devolución de ejemplar '" + codigoBarras + "' (Préstamo #" + prestamo.getId() + ", Mora: S/ " + montoMulta + ")");
 
             return new ResultadoDevolucion(prestamo, multaGenerada, reservadoPorCola);
         });

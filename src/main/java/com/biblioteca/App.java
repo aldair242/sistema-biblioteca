@@ -1,5 +1,6 @@
 package com.biblioteca;
 
+import com.biblioteca.config.ConexionBD;
 import com.biblioteca.config.DatabaseCheck;
 import com.biblioteca.controller.AuthController;
 import com.biblioteca.service.ServiceFactory;
@@ -30,6 +31,9 @@ public class App {
         Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
             logger.error("Excepción global no controlada en el hilo '{}': {}", thread.getName(), throwable.getMessage(), throwable);
         });
+
+        // Registrar cierre limpio del pool de conexiones y recursos al salir
+        Runtime.getRuntime().addShutdownHook(new Thread(ConexionBD::cerrarPool, "ShutdownHook-PoolBD"));
 
         
         // Configuración del tema visual y sistema de diseño global

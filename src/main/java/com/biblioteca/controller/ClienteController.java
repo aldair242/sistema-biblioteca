@@ -8,6 +8,7 @@ import com.biblioteca.model.Reserva;
 import com.biblioteca.security.SesionActual;
 import com.biblioteca.service.ServiceFactory;
 import com.biblioteca.util.ManejadorExcepciones;
+import com.biblioteca.util.MonitorSistema;
 import com.biblioteca.view.ClienteView;
 
 import javax.swing.JFrame;
@@ -48,13 +49,17 @@ public class ClienteController {
     }
 
     public void cargarCatalogo() {
-        List<Libro> libros = sf.getCatalogoService().listarTodosLibros();
-        view.cargarTablaCatalogo(libros, id -> sf.getCatalogoService().contarDisponibles(id));
+        MonitorSistema.medir("Carga de Catálogo Cliente", () -> {
+            List<Libro> libros = sf.getCatalogoService().listarTodosLibros();
+            view.cargarTablaCatalogo(libros, id -> sf.getCatalogoService().contarDisponibles(id));
+        });
     }
 
     public void buscarLibros(String texto) {
-        List<Libro> libros = sf.getCatalogoService().buscarLibros(texto);
-        view.cargarTablaCatalogo(libros, id -> sf.getCatalogoService().contarDisponibles(id));
+        MonitorSistema.medir("Búsqueda de Catálogo: " + texto, () -> {
+            List<Libro> libros = sf.getCatalogoService().buscarLibros(texto);
+            view.cargarTablaCatalogo(libros, id -> sf.getCatalogoService().contarDisponibles(id));
+        });
     }
 
     public void solicitarReserva(int libroId) {

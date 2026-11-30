@@ -104,6 +104,9 @@ public class AdminView extends JFrame {
     private PanelGraficaReporte panelGraficaReporteSplit;
     private TablaEstilizada tablaReporteSplit;
 
+    // Pestaña Monitoreo
+    private PanelMonitoreo panelMonitoreo;
+
     public AdminView() {
         Tema.aplicar();
         initComponents();
@@ -138,6 +141,7 @@ public class AdminView extends JFrame {
         barraLateral.agregarItem("CATALOGO", "Catálogo y Copias", Iconos.crearLibro(20, Color.WHITE));
         barraLateral.agregarItem("CONFIGURACION", "Configuración", Iconos.crearConfiguracion(20, Color.WHITE));
         barraLateral.agregarItem("REPORTES", "Reportes Excel", Iconos.crearReportes(20, Color.WHITE));
+        barraLateral.agregarItem("MONITOREO", "Monitoreo y Salud", Iconos.crearDashboard(20, Color.WHITE));
 
         panelRaiz.add(barraLateral, BorderLayout.WEST);
 
@@ -163,6 +167,8 @@ public class AdminView extends JFrame {
         panelContenedorTarjetas.add(crearVistaCatalogo(), "CATALOGO");
         panelContenedorTarjetas.add(crearVistaConfiguracion(), "CONFIGURACION");
         panelContenedorTarjetas.add(crearVistaReportes(), "REPORTES");
+        panelMonitoreo = new PanelMonitoreo();
+        panelContenedorTarjetas.add(panelMonitoreo, "MONITOREO");
 
         panelCentral.add(panelContenedorTarjetas, BorderLayout.CENTER);
         panelRaiz.add(panelCentral, BorderLayout.CENTER);
@@ -177,6 +183,12 @@ public class AdminView extends JFrame {
             case "CATALOGO" -> barraSuperior.setSeccion("Catálogo Bibliográfico", "Administración de títulos, autores y ejemplares físicos");
             case "CONFIGURACION" -> barraSuperior.setSeccion("Configuración Global", "Parámetros operativos de préstamos, moras y reservas");
             case "REPORTES" -> barraSuperior.setSeccion("Reportes y Auditoría", "Generación de datos y exportación a formato Excel (.xlsx)");
+            case "MONITOREO" -> {
+                barraSuperior.setSeccion("Monitoreo y Rendimiento", "Estado de servidores, memoria JVM, pool HikariCP y auditoría en tiempo real");
+                if (panelMonitoreo != null) {
+                    panelMonitoreo.actualizarTodo();
+                }
+            }
         }
     }
 
@@ -228,9 +240,13 @@ public class AdminView extends JFrame {
         BotonSecundario btnIrReportes = new BotonSecundario("Ver Reportes", Iconos.crearReportes(16, Tema.COLOR_PRIMARIO));
         btnIrReportes.addActionListener(e -> barraLateral.seleccionar("REPORTES"));
 
+        BotonSecundario btnIrMonitoreo = new BotonSecundario("Monitoreo y Salud", Iconos.crearDashboard(16, Tema.COLOR_PRIMARIO));
+        btnIrMonitoreo.addActionListener(e -> barraLateral.seleccionar("MONITOREO"));
+
         panelAccesos.add(btnIrLibros);
         panelAccesos.add(btnIrBiblios);
         panelAccesos.add(btnIrReportes);
+        panelAccesos.add(btnIrMonitoreo);
         panelBienvenida.add(panelAccesos, BorderLayout.SOUTH);
 
         panel.add(panelBienvenida, BorderLayout.CENTER);
@@ -841,6 +857,12 @@ public class AdminView extends JFrame {
             }
         });
 
+        BotonSecundario btnDiagnostico = new BotonSecundario("Salud y Monitoreo", Iconos.crearDashboard(16, Tema.COLOR_PRIMARIO));
+        btnDiagnostico.setPreferredSize(new Dimension(175, 42));
+        btnDiagnostico.setToolTipText("Abrir el panel visual interactivo de métricas, gráficos y auditoría");
+        btnDiagnostico.addActionListener(e -> barraLateral.seleccionar("MONITOREO"));
+
+        panelBotones.add(btnDiagnostico);
         panelBotones.add(btnRestablecer);
         panelBotones.add(btnConfGuardar);
         panelFooter.add(panelBotones, BorderLayout.CENTER);

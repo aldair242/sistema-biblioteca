@@ -2,21 +2,20 @@
 
     <property name="LOG_DIR" value="logs" />
     <property name="LOG_FILE" value="biblioteca.log" />
+    <property name="SECURITY_LOG_FILE" value="seguridad.log" />
 
-    <!-- Appender para consola -->
+    <!-- Appender para consola general -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
 
-    <!-- Appender para archivo con rotación diaria -->
+    <!-- Appender para archivo general con rotación diaria -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${LOG_DIR}/${LOG_FILE}</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <!-- Rotación diaria -->
             <fileNamePattern>${LOG_DIR}/biblioteca-%d{yyyy-MM-dd}.log</fileNamePattern>
-            <!-- Conservar logs por 30 días -->
             <maxHistory>30</maxHistory>
             <totalSizeCap>1GB</totalSizeCap>
         </rollingPolicy>
@@ -25,7 +24,34 @@
         </encoder>
     </appender>
 
-    <!-- Nivel de log para el paquete de la aplicación -->
+    <!-- Appender dedicado para auditoría y eventos de seguridad -->
+    <appender name="SECURITY_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/${SECURITY_LOG_FILE}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/seguridad-%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>90</maxHistory>
+            <totalSizeCap>500MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [AUDITORIA_SEGURIDAD] %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Logger de Seguridad y Autenticación (se duplica en el archivo de seguridad) -->
+    <logger name="com.biblioteca.security" level="INFO" additivity="true">
+        <appender-ref ref="SECURITY_FILE" />
+    </logger>
+    <logger name="com.biblioteca.service.AuthService" level="INFO" additivity="true">
+        <appender-ref ref="SECURITY_FILE" />
+    </logger>
+
+    <!-- Logger del Monitor de Rendimiento y Cuellos de Botella -->
+    <logger name="com.biblioteca.util.MonitorSistema" level="DEBUG" />
+
+    <!-- Logger de HikariCP para monitoreo de conexiones -->
+    <logger name="com.zaxxer.hikari" level="INFO" />
+
+    <!-- Nivel de log para el paquete general de la aplicación -->
     <logger name="com.biblioteca" level="DEBUG" />
 
     <!-- Logger raíz -->
@@ -35,4 +61,3 @@
     </root>
 
 </configuration>
-

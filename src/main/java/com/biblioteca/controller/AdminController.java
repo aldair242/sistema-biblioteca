@@ -7,6 +7,7 @@ import com.biblioteca.security.SesionActual;
 import com.biblioteca.service.*;
 import com.biblioteca.util.ExcelExporter;
 import com.biblioteca.util.ManejadorExcepciones;
+import com.biblioteca.util.MonitorSistema;
 import com.biblioteca.view.AdminView;
 
 import javax.swing.*;
@@ -158,8 +159,10 @@ public class AdminController {
 
     // --- CATÁLOGO ---
     public void cargarCatalogo() {
-        List<Libro> libros = serviceFactory.getCatalogoService().listarTodosLibros();
-        view.cargarTablaLibros(libros, id -> serviceFactory.getCatalogoService().contarDisponibles(id));
+        MonitorSistema.medir("Carga de Catálogo Admin", () -> {
+            List<Libro> libros = serviceFactory.getCatalogoService().listarTodosLibros();
+            view.cargarTablaLibros(libros, id -> serviceFactory.getCatalogoService().contarDisponibles(id));
+        });
     }
 
     public void buscarCatalogo(String texto) {

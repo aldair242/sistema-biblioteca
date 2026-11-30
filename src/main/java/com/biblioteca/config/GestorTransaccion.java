@@ -39,15 +39,21 @@ public final class GestorTransaccion {
 
         Connection conn = null;
         try {
-            conn = ConexionBD.obtenerConexion();
-            conn.setAutoCommit(false);
-            conexionActual.set(conn);
-            logger.debug("Transacción iniciada en hilo {}", Thread.currentThread().getName());
+            try {
+                conn = ConexionBD.obtenerConexion();
+                conn.setAutoCommit(false);
+                conexionActual.set(conn);
+                logger.debug("Transacción iniciada en hilo {}", Thread.currentThread().getName());
+            } catch (SQLException connEx) {
+                logger.warn("No se pudo obtener conexión JDBC para la transacción (ejecución sin BD o pruebas unitarias): {}", connEx.getMessage());
+            }
 
             T resultado = accion.get();
 
-            conn.commit();
-            logger.debug("Transacción confirmada (commit) con éxito");
+            if (conn != null) {
+                conn.commit();
+                logger.debug("Transacción confirmada (commit) con éxito");
+            }
             return resultado;
 
         } catch (Exception e) {

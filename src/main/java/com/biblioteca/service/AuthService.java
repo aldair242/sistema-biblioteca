@@ -6,6 +6,7 @@ import com.biblioteca.model.Usuario;
 import com.biblioteca.security.PasswordHasher;
 import com.biblioteca.security.SesionActual;
 import com.biblioteca.security.Validador;
+import com.biblioteca.util.GestorAuditoria;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -84,9 +85,13 @@ public class AuthService {
                 bloqueoHasta = LocalDateTime.now().plusMinutes(MINUTOS_BLOQUEO);
                 logger.warn("Usuario '{}' bloqueado por {} minutos tras {} intentos fallidos consecutivas",
                         userTrim, MINUTOS_BLOQUEO, MAX_INTENTOS_FALLIDOS);
+                GestorAuditoria.registrar(userTrim, usuario.getRol().name(), "BLOQUEO_CUENTA",
+                        GestorAuditoria.Severidad.PELIGRO, "Cuenta bloqueada temporalmente por " + MINUTOS_BLOQUEO + " min tras " + MAX_INTENTOS_FALLIDOS + " intentos fallidos");
             } else {
                 logger.warn("Contraseña incorrecta para usuario '{}' (intento {} de {})",
                         userTrim, nuevosIntentos, MAX_INTENTOS_FALLIDOS);
+                GestorAuditoria.registrar(userTrim, usuario.getRol().name(), "LOGIN_FALLIDO",
+                        GestorAuditoria.Severidad.ADVERTENCIA, "Contraseña incorrecta (intento " + nuevosIntentos + " de " + MAX_INTENTOS_FALLIDOS + ")");
             }
 
             usuarioDAO.actualizarIntentosFallidos(usuario.getId(), nuevosIntentos, bloqueoHasta);
@@ -102,6 +107,8 @@ public class AuthService {
 
         SesionActual.iniciarSesion(usuario);
         logger.info("Usuario '{}' ha iniciado sesión exitosamente con rol {}", userTrim, usuario.getRol());
+        GestorAuditoria.registrar(usuario.getUsername(), usuario.getRol().name(), "LOGIN_EXITOSO",
+                GestorAuditoria.Severidad.INFO, "Inicio de sesión exitoso con rol " + usuario.getRol());
 
         return usuario;
     }
