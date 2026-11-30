@@ -86,6 +86,13 @@
             <version>${flatlaf.version}</version>
         </dependency>
 
+        <!-- HikariCP para Pool de Conexiones de Alto Rendimiento y Monitoreo -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>5.1.0</version>
+        </dependency>
+
         <!-- Dependencias de Prueba: JUnit 5 y Mockito -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

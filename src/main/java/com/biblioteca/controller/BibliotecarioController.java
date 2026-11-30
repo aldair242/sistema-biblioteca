@@ -3,6 +3,7 @@ package com.biblioteca.controller;
 import com.biblioteca.model.*;
 import com.biblioteca.service.*;
 import com.biblioteca.util.ManejadorExcepciones;
+import com.biblioteca.util.MonitorSistema;
 import com.biblioteca.view.BibliotecarioView;
 import com.biblioteca.view.DialogoTicketPrestamo;
 
@@ -141,8 +142,10 @@ public class BibliotecarioController {
 
     // --- CATÁLOGO ---
     public void cargarCatalogo() {
-        List<Libro> libros = sf.getCatalogoService().listarTodosLibros();
-        view.cargarTablaCatLibros(libros, id -> sf.getCatalogoService().contarDisponibles(id));
+        MonitorSistema.medir("Carga de Catálogo Bibliotecario", () -> {
+            List<Libro> libros = sf.getCatalogoService().listarTodosLibros();
+            view.cargarTablaCatLibros(libros, id -> sf.getCatalogoService().contarDisponibles(id));
+        });
     }
 
     public void buscarCatalogo(String texto) {

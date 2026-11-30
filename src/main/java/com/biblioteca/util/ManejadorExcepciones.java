@@ -45,14 +45,33 @@ public final class ManejadorExcepciones {
                     "Ha ocurrido un error al comunicarse con la base de datos.\n" +
                             "Por favor contacte al administrador si el problema persiste.",
                     "Error de Sistema", JOptionPane.ERROR_MESSAGE);
+        } else if (ex instanceof java.sql.SQLException se) {
+            logger.error("Error SQL/Base de datos durante '{}': [SQLState: {}, ErrorCode: {}] {}",
+                    operacion, se.getSQLState(), se.getErrorCode(), se.getMessage(), se);
+            JOptionPane.showMessageDialog(padre,
+                    "Ha ocurrido un error en la base de datos al realizar la operación.\n" +
+                            "La incidencia fue registrada en los registros del sistema.",
+                    "Error de Base de Datos", JOptionPane.ERROR_MESSAGE);
         } else {
             logger.error("Excepción inesperada durante '{}': {}", operacion, ex.getMessage(), ex);
-            String mensaje = ex.getMessage() != null && !ex.getMessage().isBlank()
-                    ? ex.getMessage()
-                    : "Error interno del sistema.";
+            String rawMsg = ex.getMessage();
+            // Prevención de fuga de información interna (vulnerabilidad CWE-209 / Information Exposure)
+            boolean contieneDetalleTecnico = rawMsg != null && (
+                    rawMsg.toLowerCase().contains("sql") ||
+                    rawMsg.toLowerCase().contains("mysql") ||
+                    rawMsg.toLowerCase().contains("table") ||
+                    rawMsg.toLowerCase().contains("syntax") ||
+                    rawMsg.toLowerCase().contains("password") ||
+                    rawMsg.toLowerCase().contains("connection")
+            );
+
+            String mensajeSeguro = (rawMsg != null && !rawMsg.isBlank() && !contieneDetalleTecnico)
+                    ? rawMsg
+                    : "Ocurrió una anomalía interna. Por favor revise el log del sistema o contacte soporte.";
+
             JOptionPane.showMessageDialog(padre,
-                    "Ocurrió un error inesperado al procesar la operación:\n" + mensaje,
-                    "Error", JOptionPane.ERROR_MESSAGE);
+                    "Ocurrió un inconveniente al procesar la operación:\n" + mensajeSeguro,
+                    "Aviso del Sistema", JOptionPane.ERROR_MESSAGE);
         }
     }
 }

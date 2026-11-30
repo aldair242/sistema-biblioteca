@@ -3,5 +3,5 @@
 
 db.url=jdbc:mysql://localhost:3306/biblioteca?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima
 db.user=biblioteca_app
-db.password=CAMBIAR
+db.password=2403
 

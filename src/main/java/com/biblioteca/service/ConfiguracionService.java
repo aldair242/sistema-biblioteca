@@ -6,6 +6,7 @@ import com.biblioteca.model.Configuracion;
 import com.biblioteca.model.Rol;
 import com.biblioteca.security.Autorizador;
 import com.biblioteca.security.SesionActual;
+import com.biblioteca.util.GestorAuditoria;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -105,6 +106,9 @@ public class ConfiguracionService {
         String usuario = SesionActual.estaAutenticado() ? SesionActual.getUsuario().getUsername() : "ADMIN";
         logger.info("Configuración '{}' modificada por usuario '{}': valor anterior='{}', nuevo valor='{}'",
                 clave, usuario, valorAnterior, valor.trim());
+
+        GestorAuditoria.registrar(usuario, "ADMIN", "CONFIG_MODIFICADA",
+                GestorAuditoria.Severidad.ADVERTENCIA, "Parámetro '" + clave + "' modificado de '" + valorAnterior + "' a '" + valor.trim() + "'");
     }
 
     public List<Configuracion> listarTodas() {
